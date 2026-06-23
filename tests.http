@@ -1,0 +1,54 @@
+### Mobile App Login Simulation
+# Sends a login event payload to record user activity and insert a login audit trail.
+POST http://localhost:8080/api/auth/record-login
+Content-Type: application/json
+
+{
+  "userId": "user-uuid-12345",
+  "deviceInfo": "iPhone 15 Pro, iOS 17.5"
+}
+
+###
+
+### Admin Authentication Login
+# Logs in as the administrator using configuration parameters to retrieve a bearer session token.
+# @name adminLogin
+POST http://localhost:8080/api/admin/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {%
+// Automatic variable extraction for IntelliJ / WebStorm HTTP Client
+client.global.set("admin_token", response.body.token);
+%}
+
+###
+
+### Get Admin Dashboard Metrics Summary (Secured)
+# Retrieves unique DAU, MAU, and overall event count. Requires Bearer Token.
+GET http://localhost:8080/api/admin/metrics/summary
+Authorization: Bearer {{admin_token}}
+Accept: application/json
+
+# Alternate authorization token if your HTTP client does not support dynamic scripting:
+# Authorization: Bearer <paste_token_here>
+
+###
+
+### Get Admin DAU History Timeline (Secured)
+# Retrieves list of daily active user counts for the past N days (default is 30). Requires Bearer Token.
+GET http://localhost:8080/api/admin/metrics/dau-history?days=30
+Authorization: Bearer {{admin_token}}
+Accept: application/json
+
+###
+
+### Get Admin Login Logs Audit Trail (Secured)
+# Retrieves paginated, chronological user login history (most recent first). Requires Bearer Token.
+GET http://localhost:8080/api/admin/logs/logins?page=0&size=20
+Authorization: Bearer {{admin_token}}
+Accept: application/json
